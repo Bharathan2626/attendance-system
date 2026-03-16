@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mark Attendance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <h2 style="color: white;">📷 Mark Attendance</h2>
+        <div class="nav-links">
+            <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('student_attendance') }}">My Attendance</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 700px; margin: 2rem auto; text-align: center;">
+        <div class="liquid-glass" style="padding: 2rem;">
+            <h2 style="color: white; margin-bottom: 1rem;">Look into the camera and click 'Mark'</h2>
+            
+            <div id="camera">
+                <video id="video" width="100%" autoplay></video>
+            </div>
+            <canvas id="canvas" style="display: none;"></canvas>
+            
+            <button id="markBtn" class="btn" style="margin-top: 1.5rem;">✅ Mark Attendance</button>
+            <div id="result" style="color: white; margin-top: 1rem;"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const markBtn = document.getElementById('markBtn');
+        const resultDiv = document.getElementById('result');
+        
+        let camera;
+        
+        async function init() {
+            camera = new Camera(video, canvas);
+            await camera.start();
+        }
+        
+        markBtn.addEventListener('click', async () => {
+            resultDiv.textContent = 'Processing...';
+            const imageData = camera.capture();
+            
+            const response = await postJSON('/api/mark_attendance', {
+                image: imageData
+            });
+            
+            if (response.success) {
+                resultDiv.innerHTML = '<span style="color: #2ecc71;">✓ Attendance marked successfully!</span>';
+            } else {
+                resultDiv.innerHTML = `<span style="color: #e74c3c;">✗ ${response.message}</span>`;
+            }
+        });
+        
+        init();
+    </script>
+</body>
+</html>

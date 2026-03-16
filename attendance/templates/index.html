@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <h2 style="color: white;">📚 Smart Attendance</h2>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#about">About</a>
+            <a href="{{ url_for('login') }}" class="btn">Login</a>
+        </div>
+    </nav>
+
+    <section id="home" style="min-height: 80vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem;">
+        <div class="glass" style="padding: 4rem; max-width: 800px;" data-aos="fade-up">
+            <h1 style="font-size: 3rem; color: white; margin-bottom: 1rem;">Smart College Attendance</h1>
+            <p style="color: white; font-size: 1.2rem; margin-bottom: 2rem;">Face Recognition based attendance system with modern UI and real-time tracking.</p>
+            <a href="{{ url_for('login') }}" class="btn">Get Started</a>
+            <a href="#features" class="btn btn-secondary">Learn More</a>
+        </div>
+    </section>
+
+    <section id="features" style="padding: 4rem 2rem;">
+        <h2 style="text-align: center; color: white; font-size: 2.5rem; margin-bottom: 3rem;" data-aos="fade-up">Key Features</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+            <div class="card" data-aos="flip-left">
+                <h3 style="color: white;">Face Recognition</h3>
+                <p style="color: rgba(255,255,255,0.8);">Uses OpenCV LBPH for fast and accurate face recognition without dlib.</p>
+            </div>
+            <div class="card" data-aos="flip-left" data-aos-delay="100">
+                <h3 style="color: white;">Glass Morphism UI</h3>
+                <p style="color: rgba(255,255,255,0.8);">Modern, attractive interface with glass effects and smooth animations.</p>
+            </div>
+            <div class="card" data-aos="flip-left" data-aos-delay="200">
+                <h3 style="color: white;">Real-time Attendance</h3>
+                <p style="color: rgba(255,255,255,0.8);">Students mark attendance instantly via webcam. Data stored securely.</p>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1200, once: true });
+    </script>
+</body>
+</html>

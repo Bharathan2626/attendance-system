@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Capture Faces</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <h2 style="color: white;">📸 Capture Face Images</h2>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 800px; margin: 2rem auto; text-align: center;">
+        <div class="glass" style="padding: 2rem;">
+            <h2 style="color: white; margin-bottom: 1rem;">Capture 5-10 images of the student</h2>
+            <p style="color: rgba(255,255,255,0.8);">Click 'Capture' while the face is clearly visible. Training will start automatically after 5 images.</p>
+            
+            <div id="camera">
+                <video id="video" width="100%" autoplay></video>
+            </div>
+            <canvas id="canvas" style="display: none;"></canvas>
+            
+            <div class="camera-controls">
+                <button id="captureBtn" class="btn">📸 Capture</button>
+            </div>
+            
+            <div id="status" style="color: white; margin-top: 1rem;">Captured: <span id="count">0</span> / 5 images</div>
+            <div id="trainingStatus" style="color: #f1c40f; margin-top: 0.5rem;"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const captureBtn = document.getElementById('captureBtn');
+        const countSpan = document.getElementById('count');
+        const trainingStatus = document.getElementById('trainingStatus');
+        
+        const studentId = {{ student_id }};
+        let camera;
+        let capturedCount = 0;
+        const requiredCount = 5;
+        
+        async function init() {
+            camera = new Camera(video, canvas);
+            await camera.start();
+        }
+        
+        captureBtn.addEventListener('click', async () => {
+            if (capturedCount >= requiredCount) {
+                alert(`Already captured ${requiredCount} images. Training in progress...`);
+                return;
+            }
+            const imageData = camera.capture();
+            
+            // Send to server
+            const result = await postJSON('/api/capture', {
+                student_id: studentId,
+                image: imageData
+            });
+            
+            if (result.success) {
+                capturedCount++;
+                countSpan.textContent = capturedCount;
+                
+                // If we've reached the required count, trigger training
+                if (capturedCount >= requiredCount) {
+                    trainingStatus.textContent = '⏳ Training model... Please wait.';
+                    const trainResult = await postJSON('/api/train', {});
+                    if (trainResult.success) {
+                        trainingStatus.innerHTML = '✅ Model trained successfully! Redirecting...';
+                        setTimeout(() => {
+                            window.location.href = "{{ url_for('admin_students') }}";
+                        }, 2000);
+                    } else {
+                        trainingStatus.innerHTML = '❌ Training failed: ' + trainResult.message;
+                    }
+                }
+            } else {
+                alert('Error: ' + result.error);
+            }
+        });
+        
+        init();
+    </script>
+</body>
+</html>
